@@ -1,0 +1,13 @@
+{
+  "currency": "INR",
+  "items": [
+    {"id": "M01", "name": "Veg Sandwich",        "price": 180, "allergens": ["gluten", "dairy"], "stock": 12},
+    {"id": "M02", "name": "Coffee",              "price": 90,  "allergens": ["dairy"],           "stock": 30},
+    {"id": "M03", "name": "Masala Chai",         "price": 60,  "allergens": ["dairy"],           "stock": 25},
+    {"id": "M04", "name": "Peanut Butter Toast", "price": 120, "allergens": ["gluten", "peanuts"], "stock": 8},
+    {"id": "M05", "name": "Masala Omelette",     "price": 150, "allergens": ["egg"],             "stock": 10},
+    {"id": "M06", "name": "Fresh Fruit Bowl",    "price": 140, "allergens": [],                  "stock": 0},
+    {"id": "M07", "name": "Veg Hakka Noodles",   "price": 220, "allergens": ["gluten", "soy"],   "stock": 6},
+    {"id": "M08", "name": "Paneer Wrap",         "price": 200, "allergens": ["gluten", "dairy"], "stock": 9}
+  ]
+}

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.DS_Store
+.streamlit/secrets.toml
+# runtime state written by the MCP server (reset with scripts/reset_data.py)
+task1-hostel-concierge/data/state/
