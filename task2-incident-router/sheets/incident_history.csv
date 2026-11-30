@@ -1,0 +1,5 @@
+incident_id,symptoms_reported,resolving_team,root_cause,resolution
+INC-101,"Checkout failing at the payment step; customers see ""Something went wrong""",Payments backend,Payment configuration deployed with a wrong setting,Rolled back the latest payment release
+INC-087,Customers charged twice for one order,Payments backend,Duplicate payment requests after a timeout,Fixed the duplicate request handling and refunded affected customers
+INC-093,Search returns no results for any product; category pages still load,Catalog and search,Search index rebuild failed overnight and left an empty index,Restored the previous search index and re-ran the rebuild
+INC-078,Product pages showing a grey box instead of the product image,Catalog and search,Image CDN path changed in a catalog release,Reverted the CDN path change and cleared the image cache
