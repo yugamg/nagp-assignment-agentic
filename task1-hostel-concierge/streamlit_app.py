@@ -99,7 +99,7 @@ for msg in st.session_state.messages:
         if msg["content"]:
             st.markdown(msg["content"])
         elif msg["role"] == "assistant":
-            st.markdown("_Waiting for your approval..._")
+            st.markdown("_✋ This needs your approval before anything happens._")
         if show_trace and msg.get("events"):
             with st.expander("Trace", expanded=False):
                 render_trace(msg["events"])
@@ -108,18 +108,18 @@ if session.pending:
     st.warning("The conversation is paused until you decide.", icon="✋")
     for p in session.pending:
         with st.container(border=True):
-            st.markdown(f"**{p.specialist}** wants to run `{p.tool}`")
-            st.markdown(f"### {p.summary}")
-            st.json(p.args, expanded=False)
-    c1, c2, _ = st.columns([1, 1, 4])
-    if c1.button("✅ Approve", type="primary", use_container_width=True):
-        with st.spinner("Approved, finishing up..."):
-            remember(session.decide({p.interrupt_id: "approve" for p in session.pending}))
-        st.rerun()
-    if c2.button("❌ Reject", use_container_width=True):
-        with st.spinner("Rejected, letting the concierge know..."):
-            remember(session.decide({p.interrupt_id: "reject" for p in session.pending}))
-        st.rerun()
+            st.caption(f"{p.specialist} wants to run `{p.tool}`")
+            st.markdown(f"#### {p.summary}")
+            with st.expander("Exact tool arguments"):
+                st.json(p.args)
+    c1, c2, _ = st.columns([1, 1, 2])
+    for button, choice, label in ((c1, "approve", "✅ Approve"), (c2, "reject", "❌ Reject")):
+        if button.button(label, type="primary" if choice == "approve" else "secondary", use_container_width=True):
+            summaries = "; ".join(p.summary for p in session.pending)
+            st.session_state.messages.append({"role": "user", "content": f"**{choice.title()}d:** {summaries}"})
+            with st.spinner("Resuming the conversation..."):
+                remember(session.decide({p.interrupt_id: choice for p in session.pending}))
+            st.rerun()
 
 prompt = st.chat_input("Type a message", disabled=bool(session.pending))
 if prompt:

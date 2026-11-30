@@ -78,7 +78,8 @@ def test_checkout_approval_flow(mcp_url, policy, guest, store):
     s = session_for(scripts, mcp_url, policy, guest)
     turn = s.ask("Check me out tomorrow at 7 am.")
     assert turn.pending[0].tool == "request_checkout"
-    assert "2026-12-01T07:00" in turn.pending[0].summary
+    assert "Tue 01 Dec, 07:00" in turn.pending[0].summary
+    assert turn.pending[0].args["checkout_at"] == "2026-12-01T07:00"
     done = s.decide({turn.pending[0].interrupt_id: "approve"})
     assert "scheduled" in done.answer
     assert store.get_booking("G101", "305")["booking"]["scheduled_checkout"] == "2026-12-01T07:00"

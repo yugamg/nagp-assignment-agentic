@@ -7,6 +7,7 @@ subclass them so the stop message is something a guest can read
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from langchain.agents.middleware import (
@@ -83,16 +84,23 @@ def limit_middleware(agent: str, limits: AgentLimits) -> list[AgentMiddleware]:
     return mws
 
 
+def _nice_time(value: str | None) -> str:
+    try:
+        return datetime.fromisoformat(str(value).replace(" ", "T")).strftime("%a %d %b, %H:%M")
+    except ValueError:
+        return str(value)  # show it raw; the server will reject a bad time anyway
+
+
 def _describe(tool_call, state, runtime) -> str:
     """Text shown on the approval card. Built from the real args, not from the model's prose."""
     name, args = tool_call["name"], tool_call["args"]
     room = runtime.context.room
     if name == "place_order":
         lines = ", ".join(f"{i.get('quantity', 1)} x {i.get('name') or i.get('item_id')}" for i in args.get("items", []))
-        when = args.get("deliver_at") or "now"
+        when = _nice_time(args.get("deliver_at")) if args.get("deliver_at") else "now"
         return f"Place a kitchen order to room {room}: {lines} (deliver: {when})"
     if name == "request_checkout":
-        return f"Check out of room {room} at {args.get('checkout_at')}"
+        return f"Check out of room {room} at {_nice_time(args.get('checkout_at'))}"
     if name == "request_check_in":
         return f"Check in to room {room}"
     return f"Run {name} with {args}"
