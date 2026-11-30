@@ -111,6 +111,29 @@ def create_server(store: HostelStore | None = None, host: str = "127.0.0.1", por
     return mcp
 
 
+def serve_in_thread(store: HostelStore, port: int):
+    """Run the server in a daemon thread (tests and the trace script). Returns (url, stop)."""
+    import threading
+    import time
+
+    import uvicorn
+
+    app = create_server(store, port=port).streamable_http_app()
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    for _ in range(100):
+        if server.started:
+            break
+        time.sleep(0.05)
+
+    def stop() -> None:
+        server.should_exit = True
+        thread.join(timeout=5)
+
+    return f"http://127.0.0.1:{port}/mcp", stop
+
+
 def main() -> None:
     from dotenv import load_dotenv
 

@@ -7,12 +7,9 @@ import json
 import shutil
 import socket
 import sys
-import threading
-import time
 from pathlib import Path
 
 import pytest
-import uvicorn
 from langchain_core.messages import AIMessage, ToolMessage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from concierge.context import GuestContext  # noqa: E402
 from concierge.policy import load_policy  # noqa: E402
-from mcp_server.server import create_server  # noqa: E402
+from mcp_server.server import serve_in_thread  # noqa: E402
 from mcp_server.store import HostelStore  # noqa: E402
 
 FROZEN_NOW = "2026-11-30T20:00"  # dinner time, kitchen open
@@ -48,18 +45,9 @@ def _free_port() -> int:
 
 @pytest.fixture
 def mcp_url(store):
-    port = _free_port()
-    app = create_server(store, port=port).streamable_http_app()
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    for _ in range(100):
-        if server.started:
-            break
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}/mcp"
-    server.should_exit = True
-    thread.join(timeout=5)
+    url, stop = serve_in_thread(store, _free_port())
+    yield url
+    stop()
 
 
 @pytest.fixture
