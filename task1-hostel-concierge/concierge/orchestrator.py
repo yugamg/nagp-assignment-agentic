@@ -1,0 +1,110 @@
+"""The orchestrator: the only agent the guest talks to and the only one with memory.
+
+It has no business tools. Its two tools *are* the specialists (see `specialist_as_tool`).
+This is where delegation happens.
+"""
+
+from __future__ import annotations
+
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelRequest, dynamic_prompt
+from langchain.tools import ToolRuntime
+from langchain_core.tools import BaseTool, tool
+from langgraph.checkpoint.memory import InMemorySaver
+
+from clock import now
+from . import trace
+from .context import GuestContext
+from .guardrails import TraceAnswers, limit_middleware
+from .mcp_tools import load_hostel_tools, select_tools
+from .policy import Policy
+from .specialists import build_specialist
+
+ORCHESTRATOR_PROMPT = """You are the concierge of Sunrise Hostel, chatting with a guest who is already
+logged in to the hostel app. You help only with two things:
+- their booking (room, dates, status, check-in, checkout) -> ask_booking_specialist
+- the kitchen (opening hours, menu, stock, food orders to their room) -> ask_kitchen_specialist
+
+Rules:
+- You have no hostel data yourself. Always delegate; never answer booking or kitchen facts from
+  memory or guesswork. If a request touches both areas, call both specialists and merge their
+  answers into one reply.
+- Specialists can't see this chat. Write each delegation as a complete, standalone instruction:
+  include every detail the guest gave (items, quantities, times like "tomorrow 7 am") and
+  anything from earlier turns it depends on. Call the guest "the signed-in guest"; don't add
+  names, ids or room numbers of your own.
+- If the guest mentions a different room or guest, pass that exact request on to the booking
+  specialist (it is checked in code) - don't decide it yourself.
+- If something needed is missing (what to order, check-in vs checkout, a time), ask the guest a
+  short question instead of guessing. Use the conversation so far for follow-ups like "and the
+  menu?".
+- Never say something happened (order placed, checked out) unless a specialist confirmed it. If
+  the guest rejected an action, or a specialist refused, say so plainly.
+- If a specialist reply starts with "[limit reached]", tell the guest the request was stopped by a
+  safety limit and suggest asking again more simply. Don't retry it.
+- Anything unrelated to the booking or the kitchen (weather, taxis, general chat): politely say
+  you can only help with their booking and the kitchen.
+- Be warm and brief."""
+
+
+def specialist_as_tool(agent, name: str, label: str, description: str) -> BaseTool:
+    """Wrap a specialist agent so the orchestrator calls it like any other tool."""
+
+    @tool(name, description=description)
+    def delegate(instruction: str, runtime: ToolRuntime[GuestContext]) -> str:
+        # The specialist only gets the instruction + the trusted guest context. No chat history.
+        # After an approval LangGraph re-enters this function and the specialist resumes
+        # from its checkpoint (earlier tool calls are not repeated).
+        note = " (resumed after approval)" if trace.resuming() else ""
+        trace.add("delegate", "orchestrator", f"-> {label}{note}: {instruction}", tool_call_id=runtime.tool_call_id)
+        result = agent.invoke({"messages": [{"role": "user", "content": instruction}]}, context=runtime.context)
+        reply = result["messages"][-1].content
+        reply = reply if isinstance(reply, str) else str(reply)
+        trace.add("specialist_reply", label, reply)
+        return reply
+
+    return delegate
+
+
+def _clock_prompt(base: str):
+    @dynamic_prompt
+    def with_time(request: ModelRequest) -> str:
+        return f"{base}\n\nCurrent local date and time: {now():%A %Y-%m-%d %H:%M}."
+
+    return with_time
+
+
+def build_orchestrator(policy: Policy, model, mcp_url: str | None = None, *, tools: list[BaseTool] | None = None,
+                       checkpointer=None):
+    """Wire everything up. `tools` can be injected (tests); otherwise they're loaded from MCP."""
+    all_tools = tools if tools is not None else load_hostel_tools(mcp_url)
+
+    booking = build_specialist("booking", model, select_tools(all_tools, "booking", policy), policy)
+    kitchen = build_specialist("kitchen", model, select_tools(all_tools, "kitchen", policy), policy)
+
+    delegates = [
+        specialist_as_tool(
+            booking, "ask_booking_specialist", "booking-agent",
+            "Booking specialist: the signed-in guest's room, check-in/checkout dates and status; "
+            "check-in and checkout requests. Give a complete, standalone instruction.",
+        ),
+        specialist_as_tool(
+            kitchen, "ask_kitchen_specialist", "kitchen-agent",
+            "Kitchen specialist: opening hours, whether the kitchen is open, menu, stock, allergens, "
+            "and food orders to the guest's room. Give a complete, standalone instruction.",
+        ),
+    ]
+    middleware = [
+        _clock_prompt(ORCHESTRATOR_PROMPT),
+        *limit_middleware("orchestrator", policy.limits["orchestrator"]),
+        TraceAnswers("orchestrator"),
+    ]
+    return create_agent(
+        model=model,
+        tools=delegates,
+        system_prompt=ORCHESTRATOR_PROMPT,
+        middleware=middleware,
+        context_schema=GuestContext,
+        checkpointer=checkpointer or InMemorySaver(),  # short-term memory lives here only
+        name="orchestrator",
+    )

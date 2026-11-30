@@ -22,6 +22,7 @@ WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint
 
 class OrderLine(BaseModel):
     item_id: str = Field(description="Menu item id from get_menu, e.g. M01")
+    name: str = Field(default="", description="Item name exactly as on the menu (shown to the guest when approving)")
     quantity: int = Field(default=1, ge=1, le=5)
 
 

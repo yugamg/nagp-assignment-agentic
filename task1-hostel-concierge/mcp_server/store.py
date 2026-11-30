@@ -286,8 +286,12 @@ class HostelStore:
             for entry in items:
                 item = by_id.get(str(entry.get("item_id", "")).upper())
                 qty = int(entry.get("quantity", 1))
+                named = str(entry.get("name") or "").strip().lower()
                 if item is None:
                     problems.append(f"'{entry.get('item_id')}' is not on the menu")
+                elif named and named != item["name"].lower():
+                    # the guest approved what they saw by name, so the id has to match it
+                    problems.append(f"item {item['id']} is {item['name']}, not '{entry.get('name')}'")
                 elif qty < 1 or qty > MAX_QTY_PER_ITEM:
                     problems.append(f"quantity for {item['name']} must be 1-{MAX_QTY_PER_ITEM}")
                 elif item["stock"] == 0:

@@ -1,0 +1,25 @@
+{
+  "_comment": "Safety policy, read by concierge/policy.py. Changing this file changes behaviour; the prompts don't.",
+
+  "allow_lists": {
+    "booking": ["get_my_booking", "request_check_in", "request_checkout"],
+    "kitchen": ["get_kitchen_status", "get_menu", "place_order"]
+  },
+
+  "approval_required": ["request_check_in", "request_checkout", "place_order"],
+
+  "limits": {
+    "orchestrator": {
+      "model_calls": 6,
+      "tool_calls": {"ask_booking_specialist": 2, "ask_kitchen_specialist": 2}
+    },
+    "booking": {
+      "model_calls": 5,
+      "tool_calls": {"get_my_booking": 2, "request_check_in": 1, "request_checkout": 1}
+    },
+    "kitchen": {
+      "model_calls": 5,
+      "tool_calls": {"get_kitchen_status": 2, "get_menu": 2, "place_order": 1}
+    }
+  }
+}
