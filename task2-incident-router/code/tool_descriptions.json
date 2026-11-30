@@ -1,0 +1,4 @@
+{
+  "team_directory": "Team Directory: the list of ShopNow engineering teams. Each row has the team name, what it owns, the symptoms customers typically report for its problems, its on-call email and its escalation channel. Use it to choose which team owns an incident and to get that team's exact contact details. Call this first.",
+  "incident_history": "Incident History: past production incidents in ShopNow's own systems. Each row has an incident_id, the symptoms that were reported, the team that resolved it, the root cause and the resolution. Use it to check whether a system problem affecting customers has happened before and which team fixed it. Not useful for a single customer's problem caused on their side (their bank, their device), so don't call it for those."
+}

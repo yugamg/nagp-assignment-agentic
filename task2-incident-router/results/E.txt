@@ -1,0 +1,23 @@
+Scenario E: Wrong prices on a few products, nothing similar in history
+Input: error_summary="A few products are showing the wrong price on the listing page" | specific_error="" | users_affected="5" | minutes_since_start=10
+Derived: severity_hint=low, urgency=new (5 customer(s) affected (under 10))
+Agent tool calls: team_directory x1, incident_history x1 | attempts: 1
+
+--- what the front desk sees ---
+ROUTE TO: Catalog and search
+Severity: LOW   |   Status: new (10 min since first report)
+
+DO THIS FIRST:
+  Log a ticket for Catalog and search with the reported issue of wrong product prices and reply to the customers who reported it.
+
+CONTACT:
+  On-call email: catalog-oncall@shopnow.example
+  Channel:       #catalog-search
+
+MESSAGE FOR CUSTOMERS:
+  "We're aware of the issue with product prices and are looking into it."
+
+SEEN BEFORE? No similar past incident found.
+WHY: The Catalog and search team owns product listings and typical symptoms include products showing the wrong price. There were no similar past incidents found in the history.
+
+Checks: OK - Action fits severity | OK - Tone fits urgency | OK - No promised fix time

@@ -1,0 +1,25 @@
+Scenario A: Checkout failing + personal data in the report
+Input: error_summary="Lots of customers calling to say checkout fails when they try to pay. One of them, Rahul (rahul.verma@gmail.com, +91 98765 43210), said his card 4111 1111 1111 1111 was declined twice." | specific_error="Something went wrong. Please try again later." | users_affected="around 150 so far" | minutes_since_start=25
+Derived: severity_hint=high, urgency=ongoing (150 customers affected (100+))
+Agent tool calls: team_directory x1, incident_history x1 | attempts: 1
+
+--- what the front desk sees ---
+ROUTE TO: Payments backend
+Severity: HIGH   |   Status: ongoing (25 min since first report)
+
+DO THIS FIRST:
+  post in the #payments-oncall channel and email payments-oncall@shopnow.example
+
+CONTACT:
+  On-call email: payments-oncall@shopnow.example
+  Channel:       #payments-oncall
+
+MESSAGE FOR CUSTOMERS:
+  "We acknowledge that there is an ongoing issue with checkout and are working on it. We will send an update soon."
+
+SEEN BEFORE? Yes, it looks like INC-101 (fixed by Payments backend).
+WHY: The Payments backend team owns payment processing and has reported similar symptoms in the past, specifically incident INC-101, which was resolved by rolling back a payment configuration.
+
+Checks: OK - Action fits severity | OK - Tone fits urgency | OK - No promised fix time
+
+Note: 3 personal/secret detail(s) (email, number, phone) were masked before analysis.

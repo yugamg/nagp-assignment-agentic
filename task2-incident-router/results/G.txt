@@ -1,0 +1,18 @@
+Scenario G: Every attempt fails -> stops after 2 retries with manual routing
+Input: error_summary="Lots of customers say checkout fails at the payment step" | specific_error="Something went wrong" | users_affected="around 200" | minutes_since_start=10
+Derived: severity_hint=high, urgency=new (200 customers affected (100+))
+Agent tool calls: team_directory x3, incident_history x3 | attempts: 3
+Checks that failed along the way: No team names could be read from the Team Directory sheet, so the answer cannot be verified. / No team names could be read from the Team Directory sheet, so the answer cannot be verified. / No team names could be read from the Team Directory sheet, so the answer cannot be verified.
+
+--- what the front desk sees ---
+NEEDS MANUAL ROUTING
+
+The routing assistant could not produce a recommendation that passed the safety checks
+after 3 attempts, so please route this incident by hand:
+ask your shift lead, or check the Team Directory sheet yourself.
+
+Incident: Lots of customers say checkout fails at the payment step
+Severity: HIGH | new (10 min)
+
+What kept failing:
+- No team names could be read from the Team Directory sheet, so the answer cannot be verified.

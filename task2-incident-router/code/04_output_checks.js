@@ -7,8 +7,9 @@
 
 const attempt = $runIndex + 1;
 const raw = String($input.first().json.output ?? '');
-const teams = $('Read Team Directory').all().map((i) => i.json);
-const history = $('Read Incident History').all().map((i) => i.json);
+// rows without the expected column (empty sheet, wrong tab...) are ignored
+const teams = $('Read Team Directory').all().map((i) => i.json).filter((t) => t.team);
+const history = $('Read Incident History').all().map((i) => i.json).filter((h) => h.incident_id);
 const incident = $('Build Agent Prompt').first().json;
 
 const reasons = [];
@@ -23,7 +24,10 @@ try {
   reasons.push('The answer was not valid JSON in the requested format.');
 }
 
-if (decision) {
+if (decision && teams.length === 0) {
+  // nothing to verify against -> never pass an unverified answer through
+  reasons.push('No team names could be read from the Team Directory sheet, so the answer cannot be verified.');
+} else if (decision) {
   // 2. primary team must be an exact team name from the Team Directory
   const team = teams.find((t) => t.team === decision.primary_team);
   if (!team) {

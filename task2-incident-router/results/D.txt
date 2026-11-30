@@ -1,0 +1,23 @@
+Scenario D: One-off: a single customer's card declined by their bank
+Input: error_summary="One customer says her card was declined, her bank told her the block is on their side" | specific_error="Payment declined" | users_affected="1" | minutes_since_start=5
+Derived: severity_hint=medium, urgency=new (1 customer(s) affected (under 10); money at risk (checkout/payment problem))
+Agent tool calls: team_directory x1, incident_history x0 | attempts: 1
+
+--- what the front desk sees ---
+ROUTE TO: Payments backend
+Severity: MEDIUM   |   Status: new (5 min since first report)
+
+DO THIS FIRST:
+  contact the Payments backend team through #payments-oncall with the details
+
+CONTACT:
+  On-call email: payments-oncall@shopnow.example
+  Channel:       #payments-oncall
+
+MESSAGE FOR CUSTOMERS:
+  "We're aware and looking into it."
+
+SEEN BEFORE? Not checked (looks like a one-off).
+WHY: The Payments backend team owns payment processing and typical symptoms include payment declines. Since the issue is on the customer's bank side, there are no past incidents to check.
+
+Checks: OK - Action fits severity | OK - Tone fits urgency | OK - No promised fix time

@@ -22,7 +22,9 @@ function rule(name, ok, why) {
 
 // first action vs severity
 if (i.severity_hint === 'high') {
-  rule('Action fits severity', CONTACT_WORDS.test(action) && URGENT_WORDS.test(action),
+  // going to the on-call channel/email is the urgent route in itself
+  const urgent = URGENT_WORDS.test(action) || /on-?call/.test(action);
+  rule('Action fits severity', CONTACT_WORDS.test(action) && urgent,
     'High severity: the on-call team should be contacted right away.');
 } else if (i.severity_hint === 'medium') {
   rule('Action fits severity', CONTACT_WORDS.test(action),

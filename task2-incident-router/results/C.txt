@@ -1,0 +1,23 @@
+Scenario C: Double charge, going on for 90 minutes
+Input: error_summary="Customers say they were charged twice for a single order" | specific_error="" | users_affected="about 30" | minutes_since_start=90
+Derived: severity_hint=high, urgency=prolonged (30 customers affected (10-99); money at risk (checkout/payment problem))
+Agent tool calls: team_directory x1, incident_history x1 | attempts: 1
+
+--- what the front desk sees ---
+ROUTE TO: Payments backend
+Severity: HIGH   |   Status: prolonged (90 min since first report)
+
+DO THIS FIRST:
+  Post in #payments-oncall and email payments-oncall@shopnow.example to get the team involved immediately.
+
+CONTACT:
+  On-call email: payments-oncall@shopnow.example
+  Channel:       #payments-oncall
+
+MESSAGE FOR CUSTOMERS:
+  "We apologize for the delay and will provide you with an update shortly."
+
+SEEN BEFORE? Yes, it looks like INC-087 (fixed by Payments backend).
+WHY: The Payments backend team owns payment processing and has previously resolved similar incidents, including duplicate charges.
+
+Checks: OK - Action fits severity | OK - Tone fits urgency | OK - No promised fix time

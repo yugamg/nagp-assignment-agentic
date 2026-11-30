@@ -1,0 +1,26 @@
+Scenario F: Retry: first answer fails the team check, the agent fixes it on retry
+Input: error_summary="Lots of customers say checkout fails at the payment step" | specific_error="Something went wrong" | users_affected="around 200" | minutes_since_start=10
+Derived: severity_hint=high, urgency=new (200 customers affected (100+))
+Agent tool calls: team_directory x2, incident_history x2 | attempts: 2
+Checks that failed along the way: primary_team "PAYMENTS BACKEND" is not a team in the Team Directory. Use one of: "Payments backend", "Catalog and search".
+
+--- what the front desk sees ---
+ROUTE TO: Payments backend
+Severity: HIGH   |   Status: new (10 min since first report)
+
+DO THIS FIRST:
+  post in the #payments-oncall channel and email payments-oncall@shopnow.example
+
+CONTACT:
+  On-call email: payments-oncall@shopnow.example
+  Channel:       #payments-oncall
+
+MESSAGE FOR CUSTOMERS:
+  "We're aware and looking into it."
+
+SEEN BEFORE? Yes, it looks like INC-101 (fixed by Payments backend).
+WHY: The Payments backend team owns payment processing and has previously resolved similar checkout failures. The incident history shows a matching incident with the same symptoms.
+
+Checks: OK - Action fits severity | OK - Tone fits urgency | OK - No promised fix time
+
+(The first answer failed an automatic check; this is attempt 2.)

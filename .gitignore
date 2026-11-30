@@ -8,3 +8,4 @@ __pycache__/
 # runtime state written by the MCP server (reset with scripts/reset_data.py)
 task1-hostel-concierge/data/state/
 .claude/
+workflow/_live.json

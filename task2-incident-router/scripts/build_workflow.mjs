@@ -1,4 +1,5 @@
 // Builds workflow/shopnow_incident_router.json from the Code-node files in code/.
+// (Pass the sheet URL; optionally N8N_WORKFLOW_ID=<id> to overwrite an imported copy.)
 // I keep the JavaScript in separate files so I can unit-test it (tests/) and so the
 // diff is readable. Run:  node scripts/build_workflow.mjs [sheet-url]
 //
@@ -11,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const code = (f) => readFileSync(path.join(ROOT, 'code', f), 'utf8');
+const TOOL_DESC = JSON.parse(code('tool_descriptions.json'));
 const SHEET_URL = process.argv[2] || 'https://docs.google.com/spreadsheets/d/PASTE_YOUR_SHEET_ID_HERE/edit';
 
 const sheetDoc = { __rl: true, mode: 'url', value: SHEET_URL };
@@ -63,18 +65,12 @@ node('OpenAI Chat Model', '@n8n/n8n-nodes-langchain.lmChatOpenAi', 1.3, at(7, 2.
 });
 node('team_directory', 'n8n-nodes-base.googleSheetsTool', 4.7, at(7.8, 2.2), {
   descriptionType: 'manual',
-  toolDescription:
-    'Team Directory: the list of ShopNow engineering teams. Each row has the team name, what it owns, ' +
-    'the symptoms customers typically report for its problems, its on-call email and its escalation channel. ' +
-    'Use it to choose which team owns an incident and to get that team\'s exact contact details.',
+  toolDescription: TOOL_DESC.team_directory,
   documentId: sheetDoc, sheetName: tab('Team Directory'), options: {},
 });
 node('incident_history', 'n8n-nodes-base.googleSheetsTool', 4.7, at(8.6, 2.2), {
   descriptionType: 'manual',
-  toolDescription:
-    'Incident History: past production incidents. Each row has an incident_id, the symptoms that were ' +
-    'reported, the team that resolved it, the root cause and the resolution. Use it to check whether ' +
-    'something like the current incident has happened before and which team fixed it.',
+  toolDescription: TOOL_DESC.incident_history,
   documentId: sheetDoc, sheetName: tab('Incident History'), options: {},
 });
 
@@ -122,6 +118,8 @@ const connections = {
 };
 
 const workflow = {
+  // set N8N_WORKFLOW_ID to re-import over an existing workflow instead of creating a copy
+  ...(process.env.N8N_WORKFLOW_ID ? { id: process.env.N8N_WORKFLOW_ID } : {}),
   name: 'ShopNow - Smart Incident Response Agent',
   nodes,
   connections,

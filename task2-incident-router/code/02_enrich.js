@@ -60,9 +60,14 @@ if (urgency === 'prolonged' && level === 0) {
   reasons.push('still happening after an hour');
 }
 
+// scope: helps the agent tell a one-off customer problem from a system incident
+const scope = users.everyone || (users.count ?? 10) >= 100 ? 'widespread'
+  : users.count === 1 ? 'single customer' : 'several customers';
+
 return [{
   json: {
     ...input,
+    scope,
     users_affected_estimate: users.everyone ? 'everyone' : users.count,
     minutes_since_start: minutes,
     severity_hint: LEVELS[level],

@@ -46,6 +46,19 @@ test('severity from users affected + money at risk', () => {
   assert.equal(enrich('search slow', '2k', 5).users_affected_estimate, 2000);
 });
 
+test('scope', () => {
+  assert.equal(enrich('x', '1', 5).scope, 'single customer');
+  assert.equal(enrich('x', '30', 5).scope, 'several customers');
+  assert.equal(enrich('x', 'everyone', 5).scope, 'widespread');
+});
+
+test('single-customer prompt tells the agent to check whether history even applies', () => {
+  const one = runNode('03_build_prompt.js', { nodes: { 'Enrich Context': enrich('card declined by bank', '1', 5) } })[0];
+  const many = runNode('03_build_prompt.js', { nodes: { 'Enrich Context': enrich('checkout broken', '200', 5) } })[0];
+  assert.match(one.prompt, /Only ONE customer/);
+  assert.doesNotMatch(many.prompt, /Only ONE customer/);
+});
+
 test('urgency thresholds', () => {
   assert.equal(enrich('x', '5', 10).urgency, 'new');
   assert.equal(enrich('x', '5', 45).urgency, 'ongoing');
@@ -115,6 +128,15 @@ test('invented incident id fails, "None" passes', () => {
   assert.equal(check({ ...GOOD, matched_incident_id: 'None', matched_incident_team: 'None' }).passed, true);
 });
 
+test('if the directory cannot be read, nothing passes (and the reason says why)', () => {
+  const r = runNode('04_output_checks.js', {
+    input: { output: JSON.stringify(GOOD) },
+    nodes: { 'Read Team Directory': [{}], 'Read Incident History': HISTORY, 'Build Agent Prompt': PROMPT_NODE },
+  })[0];
+  assert.equal(r.passed, false);
+  assert.match(r.reasons[0], /No team names could be read/);
+});
+
 test('non-JSON answer fails and attempt comes from $runIndex', () => {
   const r = check('I think the payments team should handle it.', 2);
   assert.equal(r.passed, false);
@@ -154,6 +176,13 @@ const validate = (decision, prompt) =>
 test('validation passes a well-matched answer', () => {
   const v = validate(GOOD, PROMPT_NODE);
   assert.equal(v.validation_ok, true, JSON.stringify(v.validation));
+});
+
+test('contacting the on-call channel counts as urgent for high severity', () => {
+  const v = validate({ ...GOOD, first_action: 'post in the #payments-oncall channel and email payments-oncall@shopnow.example' }, PROMPT_NODE);
+  assert.equal(v.validation.find((r) => r.check === 'Action fits severity').ok, true);
+  const weak = validate({ ...GOOD, first_action: 'Send an email to the team when you get a chance.' }, PROMPT_NODE);
+  assert.equal(weak.validation.find((r) => r.check === 'Action fits severity').ok, false);
 });
 
 test('validation warns: prolonged incident without apology, low severity paging', () => {

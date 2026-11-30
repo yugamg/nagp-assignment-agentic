@@ -1,0 +1,23 @@
+Scenario B: Empty search results (different team)
+Input: error_summary="Search shows no results for anything, but people can still browse the category pages" | specific_error="" | users_affected="maybe 60" | minutes_since_start=8
+Derived: severity_hint=medium, urgency=new (60 customers affected (10-99))
+Agent tool calls: team_directory x1, incident_history x1 | attempts: 1
+
+--- what the front desk sees ---
+ROUTE TO: Catalog and search
+Severity: MEDIUM   |   Status: new (8 min since first report)
+
+DO THIS FIRST:
+  Contact the Catalog and search team in #catalog-search with the details.
+
+CONTACT:
+  On-call email: catalog-oncall@shopnow.example
+  Channel:       #catalog-search
+
+MESSAGE FOR CUSTOMERS:
+  "We're aware and looking into it."
+
+SEEN BEFORE? Yes, it looks like INC-093 (fixed by Catalog and search).
+WHY: The Catalog and search team owns search functionality, and there was a past incident (INC-093) with similar symptoms, indicating they are the right team to resolve this.
+
+Checks: OK - Action fits severity | OK - Tone fits urgency | OK - No promised fix time
