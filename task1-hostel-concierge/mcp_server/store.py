@@ -101,6 +101,10 @@ class HostelStore:
         if guest is None:
             return self._not_found()
         booking = {k: guest[k] for k in ("name", "room", "check_in", "check_out", "status")}
+        # saves the model doing date maths (it gets "tomorrow" wrong surprisingly often)
+        today = self.clock().date()
+        booking["today"] = today.isoformat()
+        booking["days_until_checkout"] = (date.fromisoformat(guest["check_out"]) - today).days
         if guest.get("scheduled_checkout"):
             booking["scheduled_checkout"] = guest["scheduled_checkout"]
         return {"ok": True, "booking": booking}
