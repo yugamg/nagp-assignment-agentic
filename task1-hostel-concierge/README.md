@@ -150,3 +150,6 @@ the orchestrator passes on to the guest.
 - "Per request" limits reset when a paused request is resumed after approval (LangChain keeps
   run counters outside the checkpoint). Each half is still capped.
 - Orders can be for now or scheduled up to 24h ahead; there's no cancel/modify tool.
+- gpt-4o-mini isn't perfectly consistent. In about 1 of 4 runs of E6 ("check me in") the orchestrator answered
+  without delegating. That's unhelpful but not unsafe, because every action is still checked in code. A bigger
+  model, or forcing a tool call on the first orchestrator turn, would fix it.
